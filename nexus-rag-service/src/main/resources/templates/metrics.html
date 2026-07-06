@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS &middot; Dashboard de M&eacute;tricas</title>
+    <style>
+        :root {
+            --bg:#0b1220; --panel:#131c2e; --line:#23304a; --ink:#e8eef7;
+            --muted:#8ea1c0; --accent:#4f8cff; --accent2:#2ee6a6; --danger:#f4635e; --warn:#f4b942;
+        }
+        [data-theme="light"] {
+            --bg:#f4f7fb; --panel:#ffffff; --line:#dce4ee; --ink:#12203a;
+            --muted:#5b6b84; --accent:#2f6bff; --accent2:#12b886; --danger:#e03131; --warn:#e8a400;
+        }
+        * { box-sizing:border-box; }
+        html, body { transition:background .3s, color .3s; }
+        body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+               background:var(--bg); color:var(--ink); min-height:100vh; }
+        header { padding:16px 26px; border-bottom:1px solid var(--line); display:flex;
+                 align-items:center; gap:12px; justify-content:space-between; }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .logo { width:38px; height:38px; border-radius:11px;
+                background:linear-gradient(135deg,var(--accent),var(--accent2));
+                display:flex; align-items:center; justify-content:center; font-size:19px; }
+        header h1 { font-size:17px; margin:0; }
+        header .sub { color:var(--muted); font-size:12px; }
+        .nav { display:flex; align-items:center; gap:16px; }
+        .nav a { color:var(--accent); text-decoration:none; font-size:14px; }
+        .theme-toggle { background:var(--bg); border:1px solid var(--line); color:var(--ink);
+                        width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; padding:0; }
+        main { max-width:1000px; margin:0 auto; padding:26px; }
+
+        .cards { display:flex; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+        .card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                padding:18px 22px; flex:1; min-width:170px; }
+        .card .n { font-size:30px; font-weight:700; }
+        .card .l { color:var(--muted); font-size:13px; margin-top:2px; }
+        .n.blue { color:var(--accent); } .n.green { color:var(--accent2); }
+        .n.amber { color:var(--warn); } .n.red { color:var(--danger); }
+
+        .section { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                   padding:22px; margin-bottom:22px; }
+        .section h2 { font-size:15px; margin:0 0 16px; }
+        table { width:100%; border-collapse:collapse; }
+        th,td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; }
+        th { color:var(--muted); font-weight:600; }
+        .badge { border-radius:20px; padding:2px 10px; font-size:11px; border:1px solid var(--line); }
+        .badge.block { color:var(--warn); border-color:var(--warn); }
+        .bar { height:8px; background:var(--bg); border-radius:6px; overflow:hidden; margin-top:6px; }
+        .bar > span { display:block; height:100%; background:var(--accent); }
+        .reason-row { margin-bottom:12px; }
+        .reason-row .top { display:flex; justify-content:space-between; font-size:13px; }
+        .empty { color:var(--muted); font-size:13px; padding:14px 0; }
+        .refresh { color:var(--muted); font-size:12px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo">&#128202;</div>
+        <div>
+            <h1>NEXUS &middot; Dashboard de M&eacute;tricas y Cumplimiento</h1>
+            <div class="sub">Observabilidad en vivo del agente &middot; consultas, guardrails y auditor&iacute;a</div>
+        </div>
+    </div>
+    <div class="nav">
+        <a href="/">&larr; Chat</a>
+        <a href="/admin">Administraci&oacute;n</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema">&#127769;</button>
+    </div>
+</header>
+
+<main>
+    <div class="cards">
+        <div class="card"><div class="n blue"  id="mQueries">&ndash;</div><div class="l">Consultas totales</div></div>
+        <div class="card"><div class="n green" id="mAnswered">&ndash;</div><div class="l">Respondidas</div></div>
+        <div class="card"><div class="n amber" id="mBlocked">&ndash;</div><div class="l">Bloqueadas por guardrail</div></div>
+        <div class="card"><div class="n red"   id="mRate">&ndash;</div><div class="l">Tasa de bloqueo</div></div>
+    </div>
+
+    <div class="section">
+        <h2>Bloqueos por motivo</h2>
+        <div id="reasons"><div class="empty">Sin bloqueos registrados a&uacute;n.</div></div>
+    </div>
+
+    <div class="section">
+        <h2>Auditor&iacute;a de cumplimiento &middot; &uacute;ltimos eventos bloqueados</h2>
+        <table>
+            <thead><tr><th>Fecha/hora</th><th>Motivo</th><th>Consulta</th></tr></thead>
+            <tbody id="auditBody">
+                <tr><td colspan="3" class="empty">Cargando&hellip;</td></tr>
+            </tbody>
+        </table>
+        <div class="refresh" style="margin-top:12px;">Se actualiza autom&aacute;ticamente cada 5 segundos.</div>
+    </div>
+</main>
+
+<script>
+    function applyTheme(t){ document.documentElement.setAttribute('data-theme', t);
+        var b=document.getElementById('themeBtn'); if(b) b.textContent = t==='light'?'\u2600\uFE0F':'\uD83C\uDF19'; }
+    function toggleTheme(){ var cur=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+        var next=cur==='light'?'dark':'light'; applyTheme(next);
+        try{ document.cookie='nexus-theme='+next+';path=/;max-age=31536000'; }catch(e){} }
+    (function(){ var m=document.cookie.match(/nexus-theme=(\w+)/); applyTheme(m?m[1]:'dark'); })();
+
+    function reasonLabel(r) {
+        const map = {
+            BLOCK_INVESTMENT_ADVICE: 'Asesor\u00EDa de inversi\u00F3n',
+            BLOCK_THIRD_PARTY_DATA:  'Datos de terceros',
+            BLOCK_ACTION_REQUEST:    'Solicitud de operaci\u00F3n',
+            BLOCK_CREDENTIALS:       'Credenciales'
+        };
+        return map[r] || r;
+    }
+
+    async function load() {
+        try {
+            const r = await fetch('/api/v1/metrics');
+            const m = await r.json();
+            document.getElementById('mQueries').textContent  = m.totalQueries;
+            document.getElementById('mAnswered').textContent = m.totalAnswered;
+            document.getElementById('mBlocked').textContent  = m.totalBlocked;
+            document.getElementById('mRate').textContent     = m.blockRate + '%';
+
+            const reasons = m.blocksByReason || [];
+            const rc = document.getElementById('reasons');
+            if (!reasons.length) {
+                rc.innerHTML = '<div class="empty">Sin bloqueos registrados a\u00FAn.</div>';
+            } else {
+                const max = Math.max(...reasons.map(x => x.count));
+                rc.innerHTML = reasons.map(x => '<div class="reason-row"><div class="top"><span>'
+                    + reasonLabel(x.reason) + '</span><span>' + x.count + '</span></div>'
+                    + '<div class="bar"><span style="width:' + (x.count/max*100) + '%"></span></div></div>').join('');
+            }
+
+            const audit = m.recentAudit || [];
+            const body = document.getElementById('auditBody');
+            if (!audit.length) {
+                body.innerHTML = '<tr><td colspan="3" class="empty">No hay eventos de bloqueo registrados.</td></tr>';
+            } else {
+                body.innerHTML = audit.map(a => '<tr><td>' + a.createdAt + '</td><td><span class="badge block">'
+                    + reasonLabel(a.blockReason) + '</span></td><td>'
+                    + a.question.replace(/</g,'&lt;') + '</td></tr>').join('');
+            }
+        } catch(e) { console.error('Error cargando metricas', e); }
+    }
+    load();
+    setInterval(load, 5000);
+</script>
+</body>
+</html>

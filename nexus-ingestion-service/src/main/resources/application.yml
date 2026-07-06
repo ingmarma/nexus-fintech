@@ -1,0 +1,46 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: nexus-ingestion-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:nexus}
+    username: ${DB_USER:nexus}
+    password: ${DB_PASSWORD:nexus}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  ai:
+    google:
+      genai:
+        api-key: ${GOOGLE_API_KEY}
+        embedding:
+          api-key: ${GOOGLE_API_KEY}
+          text:
+            options:
+              model: ${EMBED_MODEL:gemini-embedding-001}
+              dimensions: 768
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+
+nexus:
+  ingestion:
+    auto-run: true
+  admin:
+    user: ${ADMIN_USER:admin}
+    password: ${ADMIN_PASSWORD:nexus-admin}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS · Administración de Documentos</title>
+    <style>
+        :root {
+            --bg:#0b1220; --panel:#131c2e; --line:#23304a; --ink:#e8eef7;
+            --muted:#8ea1c0; --accent:#4f8cff; --accent2:#2ee6a6; --danger:#f4635e; --warn:#f4b942;
+        }
+        [data-theme="light"] {
+            --bg:#f4f7fb; --panel:#ffffff; --line:#dce4ee; --ink:#12203a;
+            --muted:#5b6b84; --accent:#2f6bff; --accent2:#12b886; --danger:#e03131; --warn:#e8a400;
+        }
+        html, body { transition:background .3s, color .3s; }
+        .theme-toggle { background:var(--bg); border:1px solid var(--line); color:var(--ink);
+                        width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; padding:0; margin-left:4px; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+               background:var(--bg); color:var(--ink); min-height:100vh; }
+        header { padding:16px 26px; border-bottom:1px solid var(--line); display:flex;
+                 align-items:center; gap:12px; justify-content:space-between; }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .logo { width:34px; height:34px; border-radius:9px;
+                background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+        header h1 { font-size:17px; margin:0; }
+        header .sub { color:var(--muted); font-size:12px; }
+        .nav a { color:var(--accent); text-decoration:none; font-size:14px; margin-left:16px; }
+        main { max-width:1000px; margin:0 auto; padding:26px; }
+
+        .cards { display:flex; gap:16px; margin-bottom:26px; flex-wrap:wrap; }
+        .card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                padding:18px 22px; flex:1; min-width:160px; }
+        .card .n { font-size:30px; font-weight:700; color:var(--accent2); }
+        .card .l { color:var(--muted); font-size:13px; margin-top:2px; }
+
+        .section { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+                   padding:22px; margin-bottom:22px; }
+        .section h2 { font-size:15px; margin:0 0 16px; }
+
+        .upload-row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+        .field { display:flex; flex-direction:column; gap:6px; }
+        .field label { font-size:12px; color:var(--muted); }
+        input[type=text], input[type=file] {
+            background:var(--bg); border:1px solid var(--line); color:var(--ink);
+            padding:10px 12px; border-radius:10px; font-size:14px; outline:none; }
+        input[type=text]:focus { border-color:var(--accent); }
+        button { background:var(--accent); color:#fff; border:none; padding:11px 20px;
+                 border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+        button:disabled { opacity:.5; cursor:default; }
+        button.danger { background:transparent; border:1px solid var(--danger); color:var(--danger);
+                        padding:6px 12px; font-size:12px; }
+
+        table { width:100%; border-collapse:collapse; }
+        th,td { padding:11px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; }
+        th { color:var(--muted); font-weight:600; }
+        td .src { color:var(--accent2); font-weight:600; }
+        .badge { background:var(--bg); border:1px solid var(--line); border-radius:20px;
+                 padding:2px 10px; font-size:11px; color:var(--muted); }
+        .msg { padding:11px 14px; border-radius:10px; font-size:13px; margin-top:12px; display:none; }
+        .msg.ok  { display:block; background:rgba(46,230,166,.1); border:1px solid var(--accent2); }
+        .msg.err { display:block; background:rgba(244,99,94,.1); border:1px solid var(--danger); }
+        .empty { color:var(--muted); font-size:13px; padding:16px 0; }
+        .hint { color:var(--muted); font-size:12px; margin-top:8px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo"></div>
+        <div>
+            <h1>NEXUS · Administración de la Base de Conocimiento</h1>
+            <div class="sub">Gestiona los documentos que alimentan al agente — en caliente, sin reiniciar</div>
+        </div>
+    </div>
+    <div class="nav">
+        <a href="/">← Ir al chat</a>
+        <a href="/metrics">📊 Métricas</a>
+        <a href="/logout">Cerrar sesión</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema">🌙</button>
+    </div>
+</header>
+
+<main>
+    <div class="cards">
+        <div class="card"><div class="n" id="statDocs">–</div><div class="l">Documentos</div></div>
+        <div class="card"><div class="n" id="statChunks">–</div><div class="l">Chunks vectorizados</div></div>
+    </div>
+
+    <div class="section">
+        <h2>Subir un documento nuevo</h2>
+        <div class="upload-row">
+            <div class="field">
+                <label>Archivo (.md, .txt, .csv, .pdf)</label>
+                <input type="file" id="file" accept=".md,.markdown,.txt,.csv,.pdf">
+            </div>
+            <div class="field">
+                <label>Tipo (opcional)</label>
+                <input type="text" id="docType" placeholder="tarifas, seguridad...">
+            </div>
+            <div class="field">
+                <label>Versión (opcional)</label>
+                <input type="text" id="version" placeholder="2026-Q1">
+            </div>
+            <button id="uploadBtn" onclick="upload()">Subir e ingestar</button>
+        </div>
+        <div class="hint">El documento se procesa, se divide en secciones y se vectoriza al instante.
+            Subir un archivo con el mismo nombre reemplaza el anterior (idempotente).</div>
+        <div class="msg" id="uploadMsg"></div>
+    </div>
+
+    <div class="section">
+        <h2>Documentos en la base de conocimiento</h2>
+        <table>
+            <thead>
+                <tr><th>Documento</th><th>Tipo</th><th>Versión</th><th>Chunks</th><th></th></tr>
+            </thead>
+            <tbody id="docsBody">
+                <tr><td colspan="5" class="empty">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    function applyTheme(t){ document.documentElement.setAttribute('data-theme', t);
+        var b=document.getElementById('themeBtn'); if(b) b.textContent = t==='light'?'☀️':'🌙'; }
+    function toggleTheme(){ var cur=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+        var next=cur==='light'?'dark':'light'; applyTheme(next);
+        try{ document.cookie='nexus-theme='+next+';path=/;max-age=31536000'; }catch(e){} }
+    (function(){ var m=document.cookie.match(/nexus-theme=(\w+)/); applyTheme(m?m[1]:'dark'); })();
+
+    async function loadStats() {
+        const r = await fetch('/admin/api/stats');
+        const s = await r.json();
+        document.getElementById('statDocs').textContent = s.totalDocuments;
+        document.getElementById('statChunks').textContent = s.totalChunks;
+    }
+
+    async function loadDocs() {
+        const r = await fetch('/admin/api/documents');
+        const docs = await r.json();
+        const body = document.getElementById('docsBody');
+        if (!docs.length) {
+            body.innerHTML = '<tr><td colspan="5" class="empty">No hay documentos aún. Sube el primero arriba.</td></tr>';
+            return;
+        }
+        body.innerHTML = docs.map(d => `
+            <tr>
+                <td><span class="src">📄 ${d.source}</span></td>
+                <td><span class="badge">${d.docType ?? '—'}</span></td>
+                <td><span class="badge">${d.version ?? '—'}</span></td>
+                <td>${d.chunks}</td>
+                <td><button class="danger" onclick="del('${encodeURIComponent(d.source)}')">Eliminar</button></td>
+            </tr>`).join('');
+    }
+
+    function refresh() { loadStats(); loadDocs(); }
+
+    function showMsg(text, ok) {
+        const m = document.getElementById('uploadMsg');
+        m.textContent = text;
+        m.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    async function upload() {
+        const fileInput = document.getElementById('file');
+        if (!fileInput.files.length) { showMsg('Selecciona un archivo primero.', false); return; }
+
+        const btn = document.getElementById('uploadBtn');
+        btn.disabled = true; btn.textContent = 'Procesando…';
+
+        const fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        fd.append('docType', document.getElementById('docType').value);
+        fd.append('version', document.getElementById('version').value);
+
+        try {
+            const r = await fetch('/admin/api/documents', { method:'POST', body: fd });
+            const data = await r.json();
+            if (data.status === 'ok') {
+                showMsg(`✓ "${data.file}" ingerido: ${data.chunks} chunks vectorizados.`, true);
+                fileInput.value = '';
+                refresh();
+            } else {
+                showMsg('Error: ' + data.message, false);
+            }
+        } catch(e) {
+            showMsg('Error de conexión al subir.', false);
+        } finally {
+            btn.disabled = false; btn.textContent = 'Subir e ingestar';
+        }
+    }
+
+    async function del(source) {
+        if (!confirm('¿Eliminar este documento de la base de conocimiento?')) return;
+        await fetch('/admin/api/documents/' + source, { method:'DELETE' });
+        refresh();
+    }
+
+    refresh();
+</script>
+</body>
+</html>

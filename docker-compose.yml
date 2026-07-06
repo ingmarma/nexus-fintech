@@ -1,0 +1,77 @@
+services:
+
+  # --- Base de datos con extension pgvector ---
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 240m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # NOTA: NEXUS usa Google Gemini (chat + embeddings por API). El LLM no corre
+  # localmente, lo que permite desplegar en una instancia pequena (1GB).
+  # Los mem_limit acotan cada JVM para que el conjunto quepa en el free tier.
+
+  ingestion:
+    build:
+      context: .
+      args: { SERVICE: nexus-ingestion-service }
+    environment:
+      DB_HOST: postgres
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+    mem_limit: 210m
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["8081:8081"]
+
+  rag:
+    build:
+      context: .
+      args: { SERVICE: nexus-rag-service }
+    environment:
+      DB_HOST: postgres
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+    mem_limit: 280m
+    depends_on:
+      postgres:  { condition: service_healthy }
+      ingestion: { condition: service_started }
+    ports: ["8082:8082"]
+
+  eval:
+    build:
+      context: .
+      args: { SERVICE: nexus-eval-service }
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      RAG_BASE_URL: http://rag:8082
+    mem_limit: 200m
+    profiles: ["eval"]   # No arranca por defecto (ahorra RAM). Levantar con: docker compose --profile eval up -d eval
+    depends_on:
+      rag: { condition: service_started }
+    ports: ["8083:8083"]
+
+  gateway:
+    build:
+      context: .
+      args: { SERVICE: nexus-gateway }
+    environment:
+      RAG_URI: http://rag:8082
+      EVAL_URI: http://eval:8083
+      INGESTION_URI: http://ingestion:8081
+    mem_limit: 170m
+    depends_on:
+      rag:  { condition: service_started }
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:

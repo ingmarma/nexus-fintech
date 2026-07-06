@@ -1,0 +1,9 @@
+producto,plan,cuota_mensual_usd,transferencia_max_operacion_usd,limite_diario_usd,limite_mensual_usd,retiro_atm_diario_usd,cashback_pct,soporte,tarjeta_credito_incluida
+Cuenta Digital,Basica,0,3000,5000,30000,500,0.0,Chat 06-24h,No
+Cuenta Digital,Premium,4.99,20000,50000,300000,1500,0.5,24/7 prioritario,Si
+Cuenta Digital,Business,14.99,100000,250000,1000000,3000,1.0,Ejecutivo dedicado,Si
+Tarjeta Credito,Classic,0,0,0,0,0,0.3,Chat 06-24h,Si
+Tarjeta Credito,Gold,39,0,0,0,0,0.8,24/7 prioritario,Si
+Tarjeta Credito,Platinum,99,0,0,0,0,1.5,Concierge 24/7,Si
+Inversion,Ahorro Flexible,0,0,0,0,0,0.0,Chat 06-24h,No
+Inversion,Plazo Fijo,0,0,0,0,0,0.0,Chat 06-24h,No

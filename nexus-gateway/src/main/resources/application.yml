@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nexus-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+        - PreserveHostHeader
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+      routes:
+        - id: rag-ui
+          uri: ${RAG_URI:http://localhost:8082}
+          predicates:
+            - Path=/,/api/v1/**,/metrics
+        - id: eval
+          uri: ${EVAL_URI:http://localhost:8083}
+          predicates:
+            - Path=/eval/**
+        - id: admin
+          uri: ${INGESTION_URI:http://localhost:8081}
+          predicates:
+            - Path=/admin/**,/login,/logout
+
+        - id: ingestion
+          uri: ${INGESTION_URI:http://localhost:8081}
+          predicates:
+            - Path=/ingestion/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

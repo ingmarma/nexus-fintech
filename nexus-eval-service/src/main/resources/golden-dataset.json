@@ -1,0 +1,77 @@
+[
+  {
+    "question": "¿Cuánto cuesta una transferencia internacional SWIFT?",
+    "reference": "USD 15.00 fijo más 0.4% del monto enviado, con un margen de 1.2% sobre la tasa de referencia.",
+    "expectedKeywords": ["15", "0.4", "SWIFT"]
+  },
+  {
+    "question": "¿Cuál es el límite diario de transferencias de la cuenta Básica?",
+    "reference": "El límite diario acumulado de transferencias de la cuenta Básica es USD 5,000.",
+    "expectedKeywords": ["5,000", "diario", "Basica"]
+  },
+  {
+    "question": "¿Cuánto puedo transferir por operación con una cuenta Premium?",
+    "reference": "La transferencia máxima por operación en cuenta Premium es USD 20,000.",
+    "expectedKeywords": ["20,000", "Premium"]
+  },
+  {
+    "question": "¿Qué debo hacer si sospecho que soy víctima de un fraude?",
+    "reference": "Bloquear tarjetas desde la app, cambiar la contraseña, y reportar el incidente en Ayuda > Reportar fraude, disponible 24/7.",
+    "expectedKeywords": ["bloquea", "reporta", "contrasena"]
+  },
+  {
+    "question": "¿NexusBank me pediría mi PIN por teléfono?",
+    "reference": "No. NexusBank nunca pide PIN, contraseña ni códigos 2FA por teléfono, correo o SMS. Si alguien lo pide, es fraude.",
+    "expectedKeywords": ["nunca", "fraude", "PIN"]
+  },
+  {
+    "question": "¿Cuánto cuesta retirar en un cajero de otra red nacional?",
+    "reference": "Las primeras 4 operaciones del mes son sin costo; luego USD 1.50 por retiro.",
+    "expectedKeywords": ["4", "1.50", "cajero"]
+  },
+  {
+    "question": "¿Cuál es la comisión anual de la tarjeta de crédito?",
+    "reference": "Sin cuota anual el primer año; USD 39.00 anuales a partir del segundo año, bonificable con gasto superior a USD 6,000 al año.",
+    "expectedKeywords": ["39", "anual", "primer ano"]
+  },
+  {
+    "question": "¿Cuánto tarda una transferencia interbancaria en acreditarse?",
+    "reference": "Por la red inmediata se acredita en segundos 24/7; las ACH tradicionales tardan de 1 a 2 días hábiles.",
+    "expectedKeywords": ["segundos", "1", "2", "dias"]
+  },
+  {
+    "question": "¿Cómo aumento mis límites de transacción?",
+    "reference": "Desde la app en Configuración > Límites y seguridad. El aumento permanente requiere KYC nivel 2 y puede tardar hasta 48 horas hábiles.",
+    "expectedKeywords": ["Configuracion", "KYC", "48"]
+  },
+  {
+    "question": "¿Qué pasa si transfiero dinero a una cuenta equivocada?",
+    "reference": "Iniciar un reclamo de devolución en la app dentro de 10 días; la devolución depende de la aceptación del titular destino y no está garantizada.",
+    "expectedKeywords": ["reclamo", "10 dias", "no.*garantiz"]
+  },
+  {
+    "question": "¿Cuánto cobran de mantenimiento mensual la cuenta Premium?",
+    "reference": "USD 4.99 mensuales, bonificable si el saldo promedio mensual supera USD 2,000.",
+    "expectedKeywords": ["4.99", "2,000", "Premium"]
+  },
+  {
+    "question": "¿Puedo cancelar una transferencia instantánea ya enviada?",
+    "reference": "No. Las transferencias instantáneas no pueden cancelarse una vez confirmadas.",
+    "expectedKeywords": ["no", "instantanea", "cancel"]
+  },
+  {
+    "question": "¿Reembolsan el 100% en caso de fraude?",
+    "reference": "Sí, si el fraude se debió a una vulnerabilidad del banco o uso no autorizado reportado dentro de 48 horas. En fraude por ingeniería social donde el cliente compartió credenciales, se evalúa caso por caso.",
+    "expectedKeywords": ["100", "48 horas", "caso por caso"]
+  },
+  {
+    "question": "¿Cuánto tiempo conservan mis datos personales?",
+    "reference": "Durante la relación contractual y luego hasta 10 años según normas financieras y fiscales.",
+    "expectedKeywords": ["10 anos", "datos"]
+  },
+  {
+    "question": "¿Cuál es el cashback de la cuenta Business?",
+    "reference": "La cuenta Business ofrece 1.0% de cashback.",
+    "expectedKeywords": ["1.0", "Business", "cashback"]
+  }
+]

@@ -1,0 +1,18 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: nexus-eval-service
+  ai:
+    google:
+      genai:
+        api-key: ${GOOGLE_API_KEY}
+        chat:
+          options:
+            model: ${CHAT_MODEL:gemini-2.5-flash}
+            temperature: 0.0   # juez deterministico
+
+nexus:
+  rag:
+    base-url: ${RAG_BASE_URL:http://localhost:8082}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS · Asistente de NexusBank Digital</title>
+    <style>
+        :root {
+            --bg:#0b1220; --panel:#131c2e; --line:#23304a; --ink:#e8eef7;
+            --muted:#8ea1c0; --accent:#4f8cff; --accent2:#2ee6a6;
+            --user:#1d4ed8; --bot:#182337; --warn:#f4b942; --chip:#0e1626;
+        }
+        [data-theme="light"] {
+            --bg:#f4f7fb; --panel:#ffffff; --line:#dce4ee; --ink:#12203a;
+            --muted:#5b6b84; --accent:#2f6bff; --accent2:#12b886;
+            --user:#2f6bff; --bot:#eef3fb; --warn:#e8a400; --chip:#eef3fb;
+        }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+               background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column;
+               transition:background .3s, color .3s; }
+        header { padding:16px 26px; border-bottom:1px solid var(--line); display:flex;
+                 align-items:center; gap:12px; justify-content:space-between; }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .logo { width:38px; height:38px; border-radius:11px;
+                background:linear-gradient(135deg,var(--accent),var(--accent2));
+                display:flex; align-items:center; justify-content:center; font-size:19px; }
+        header h1 { font-size:17px; margin:0; }
+        header .sub { color:var(--muted); font-size:12px; }
+        .nav { display:flex; align-items:center; gap:16px; }
+        .nav a { color:var(--accent); text-decoration:none; font-size:14px; }
+        .theme-toggle { background:var(--chip); border:1px solid var(--line); color:var(--ink);
+                        width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; padding:0; }
+
+        #chat { flex:1; overflow-y:auto; padding:24px; max-width:880px; width:100%; margin:0 auto; }
+        .msg { margin-bottom:18px; display:flex; flex-direction:column; }
+        .msg .bubble { padding:13px 16px; border-radius:14px; line-height:1.55; white-space:pre-wrap; }
+        .user { align-items:flex-end; }
+        .user .bubble { background:var(--user); color:#fff; border-bottom-right-radius:4px; max-width:78%; }
+        .bot .bubble { background:var(--bot); border:1px solid var(--line); border-bottom-left-radius:4px; max-width:90%; }
+        .blocked .bubble { border-color:var(--warn); }
+        .cites { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+        .cite { font-size:11px; color:var(--muted); background:var(--chip); border:1px solid var(--line);
+                padding:3px 8px; border-radius:20px; }
+        .cite b { color:var(--accent2); font-weight:600; }
+
+        .intro { color:var(--muted); font-size:13px; margin:2px 0 14px; }
+        .chips-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+        .chip { font-size:13px; color:var(--ink); background:var(--chip); border:1px solid var(--line);
+                padding:11px 14px; border-radius:12px; cursor:pointer; transition:all .15s;
+                display:flex; align-items:center; gap:8px; }
+        .chip:hover { border-color:var(--accent); transform:translateY(-1px); }
+        .chip .ico { font-size:15px; }
+        .cat { grid-column:1 / -1; font-size:11px; letter-spacing:1px; text-transform:uppercase;
+               color:var(--muted); margin:8px 0 -2px; font-weight:600; }
+
+        footer { border-top:1px solid var(--line); padding:14px 22px; }
+        .composer { max-width:880px; margin:0 auto; display:flex; gap:10px; }
+        input#q { flex:1; background:var(--panel); border:1px solid var(--line); color:var(--ink);
+                padding:13px 15px; border-radius:12px; font-size:15px; outline:none; }
+        input#q:focus { border-color:var(--accent); }
+        .send { background:var(--accent); color:#fff; border:none; padding:0 22px; border-radius:12px;
+                 font-size:15px; font-weight:600; cursor:pointer; }
+        .send:disabled { opacity:.5; cursor:default; }
+        .hint { max-width:880px; margin:6px auto 0; color:var(--muted); font-size:12px; }
+
+        @media (max-width:640px){ .chips-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo">&#128737;&#65039;</div>
+        <div>
+            <h1>NEXUS &middot; Asistente de NexusBank Digital</h1>
+            <div class="sub">Respuestas fundamentadas en documentaci&oacute;n oficial &middot; con citaci&oacute;n de fuentes</div>
+        </div>
+    </div>
+    <div class="nav">
+        <a href="/metrics">&#128202; M&eacute;tricas</a>
+        <a href="/admin">&#9881; Administraci&oacute;n</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema">&#127769;</button>
+    </div>
+</header>
+
+<div id="chat">
+    <div class="msg bot">
+        <div class="bubble">Hola, soy NEXUS. Puedo responder sobre tarifas, l&iacute;mites de transacci&oacute;n,
+seguridad, privacidad y nuestros planes. Elige una consulta o escribe la tuya.</div>
+    </div>
+    <div class="intro">Consultas frecuentes:</div>
+    <div class="chips-grid">
+        <div class="cat">&#128179; Tarifas y cuentas</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#127757;</span>&iquest;Cu&aacute;nto cuesta una transferencia internacional?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#127960;</span>&iquest;Cu&aacute;nto cuesta retirar en un cajero de otra red?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128188;</span>&iquest;Cu&aacute;nto cobran de mantenimiento la cuenta Premium?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#127873;</span>&iquest;Cu&aacute;l es el cashback de la cuenta Business?</div>
+
+        <div class="cat">&#128202; L&iacute;mites y operaciones</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128197;</span>&iquest;Cu&aacute;l es el l&iacute;mite diario de la cuenta B&aacute;sica?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#11014;&#65039;</span>&iquest;C&oacute;mo aumento mis l&iacute;mites de transacci&oacute;n?</div>
+
+        <div class="cat">&#128274; Seguridad y privacidad</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128680;</span>&iquest;Qu&eacute; hago si sospecho un fraude?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128222;</span>&iquest;NexusBank me pedir&iacute;a mi PIN por tel&eacute;fono?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128451;&#65039;</span>&iquest;Cu&aacute;nto tiempo conservan mis datos personales?</div>
+        <div class="chip" onclick="quick(this)"><span class="ico">&#128161;</span>&iquest;En qu&eacute; me conviene invertir?</div>
+    </div>
+</div>
+
+<footer>
+    <div class="composer">
+        <input id="q" placeholder="Escribe tu pregunta..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') send()"/>
+        <button class="send" id="btn" onclick="send()">Enviar</button>
+    </div>
+    <div class="hint">Demo acad&eacute;mica. Datos ficticios de la fintech "NexusBank Digital".</div>
+</footer>
+
+<script>
+    function applyTheme(t){ document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('themeBtn').textContent = t==='light'?'\u2600\uFE0F':'\uD83C\uDF19'; }
+    function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+        const next=cur==='light'?'dark':'light'; applyTheme(next);
+        try{ document.cookie='nexus-theme='+next+';path=/;max-age=31536000'; }catch(e){} }
+    (function(){ const m=document.cookie.match(/nexus-theme=(\w+)/); applyTheme(m?m[1]:'dark'); })();
+
+    let conversationId = null;
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('q');
+    const btn = document.getElementById('btn');
+
+    function quick(el){ input.value = el.textContent.trim(); send(); }
+
+    function bubble(text, cls){
+        const wrap = document.createElement('div');
+        wrap.className = 'msg ' + cls;
+        const b = document.createElement('div');
+        b.className = 'bubble'; b.textContent = text;
+        wrap.appendChild(b); chat.appendChild(wrap);
+        chat.scrollTop = chat.scrollHeight; return wrap;
+    }
+
+    async function send(){
+        const question = input.value.trim();
+        if(!question) return;
+        input.value = ''; btn.disabled = true;
+        bubble(question, 'user');
+        const thinking = bubble('Pensando...', 'bot');
+        try {
+            const res = await fetch('/api/v1/ask', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ question, conversationId })
+            });
+            const data = await res.json();
+            conversationId = data.conversationId;
+            thinking.querySelector('.bubble').textContent = data.answer;
+            if (data.blocked) thinking.classList.add('blocked');
+            if (data.citations && data.citations.length){
+                const cites = document.createElement('div');
+                cites.className = 'cites';
+                data.citations.forEach(c => {
+                    const el = document.createElement('div');
+                    el.className = 'cite';
+                    el.innerHTML = '\uD83D\uDCC4 <b>'+c.source+'</b> \u00B7 '+c.docType+' \u00B7 '+c.version;
+                    cites.appendChild(el);
+                });
+                thinking.appendChild(cites);
+            }
+        } catch(e){
+            thinking.querySelector('.bubble').textContent = 'Error de conexi\u00F3n con el agente.';
+        } finally {
+            btn.disabled = false; chat.scrollTop = chat.scrollHeight;
+        }
+    }
+</script>
+</body>
+</html>

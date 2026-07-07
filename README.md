@@ -4,6 +4,8 @@
 
 Proyecto del *Challenge Alura Agente*. Tema elegido: **Fintech / Banca Digital**.
 
+**🌐 Demo en vivo:** [http://167.126.24.206:8080](http://167.126.24.206:8080)
+
 ![Chat de NEXUS respondiendo con citación de fuentes](docs/img/chat.png)
 
 ---
@@ -180,13 +182,24 @@ Se pueden añadir más documentos en caliente desde el panel `/admin`.
 
 ## 8. Despliegue en OCI
 
-El sistema es ligero (LLM por API, sin modelo local), por lo que corre en una instancia pequeña. Los `mem_limit` del `docker-compose.yml` acotan cada servicio para caber en el free tier.
+**🌐 Aplicación desplegada y en funcionamiento:** http://167.126.24.206:8080
 
-> Completar con tu despliegue real:
-> - **URL pública:** `http://<IP-OCI>:8080`
-> - **Captura:** `docs/deploy-oci.png`
+El sistema está desplegado en **Oracle Cloud Infrastructure** sobre una instancia `VM.Standard.E2.1.Micro` (Always Free). Gracias a que el LLM se consume por API (Gemini) y no corre localmente, el sistema completo —4 microservicios + PostgreSQL/PgVector— cabe en una instancia de 1 GB de RAM, con los `mem_limit` del `docker-compose.yml` acotando cada servicio y un swap de 2 GB como colchón.
 
-Guía resumida en `docs/DEPLOY-OCI.md`.
+| Recurso | Detalle |
+|---------|---------|
+| Proveedor | Oracle Cloud Infrastructure (OCI) |
+| Shape | VM.Standard.E2.1.Micro (1 OCPU, 1 GB RAM) — Always Free |
+| OS | Ubuntu 24.04 LTS |
+| Orquestación | Docker + Docker Compose |
+| URL pública | http://167.126.24.206:8080 |
+
+Rutas disponibles en el despliegue:
+- **Chat:** http://167.126.24.206:8080
+- **Panel de administración:** http://167.126.24.206:8080/admin *(admin / nexus-admin)*
+- **Dashboard de métricas:** http://167.126.24.206:8080/metrics
+
+Guía de despliegue paso a paso en `docs/DEPLOY-OCI.md`.
 
 ---
 
